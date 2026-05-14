@@ -1,62 +1,113 @@
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
 
-function getToken(): string | null {
-  if (typeof window === "undefined") return null;
-  // Prefer dedicated admin token, but fall back to main app token so we don't need a separate login UI.
-  return (
-    localStorage.getItem("album_admin_token") ||
-    localStorage.getItem("album_builder_token")
-  );
-}
+export type Slot = {
+  slot_name: string;
+  bbox: { x: number; y: number; w: number; h: number };
+  bbox_norm?: { x: number; y: number; w: number; h: number } | null;
+  instruction_text?: string | null;
+  mask_type: string;
+  vector_path?: unknown[] | null;
+  mask_path?: string | null;
+  transform_matrix?: number[] | null;
+  z_index: number;
+  blend_mode?: string | null;
+  overlaps_with?: string[];
+};
 
-export async function listTemplates(params?: { event_type_id?: number; orientation?: string }) {
-  const q = new URLSearchParams(params as Record<string, string>).toString();
-  const url = `${API_BASE}/templates/${q ? `?${q}` : ""}`;
-  const r = await fetch(url, {
-    headers: { Authorization: `Bearer ${getToken()}` },
-  });
-  if (!r.ok) throw new Error(await r.text());
-  return r.json();
-}
-
-export async function createTemplate(body: {
-  event_type_id: number;
+export type TemplateRecord = {
+  id: string;
+  event_type: string;
   orientation: string;
+  sheet_size: string;
+  style_type: string;
+  folder_path: string;
+  preview_url: string;
+  blueprint_path: string;
+  canvas_width: number;
+  canvas_height: number;
+  created_at: string;
+};
+
+export type TemplateDetail = TemplateRecord & {
+  slots: Slot[];
+};
+
+function parseError(text: string): string {
+  try {
+    const parsed = JSON.parse(text) as { detail?: string };
+    return parsed.detail || text;
+  } catch {
+    return text;
+  }
+}
+
+export async function listTemplates(params?: {
+  event_type?: string;
+  orientation?: string;
   sheet_size?: string;
-  template_json: Record<string, unknown>;
-  preview_image_url?: string;
-  version?: string;
-  is_public?: boolean;
-}) {
-  const r = await fetch(`${API_BASE}/templates/`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${getToken()}`,
-    },
-    body: JSON.stringify(body),
-  });
-  if (!r.ok) throw new Error(await r.text());
-  return r.json();
+  style_type?: string;
+}): Promise<TemplateRecord[]> {
+  const query = new URLSearchParams();
+  if (params?.event_type) query.set("event_type", params.event_type);
+  if (params?.orientation) query.set("orientation", params.orientation);
+  if (params?.sheet_size) query.set("sheet_size", params.sheet_size);
+  if (params?.style_type) query.set("style_type", params.style_type);
+
+  const url = `${API_BASE}/templates/${query.toString() ? `?${query.toString()}` : ""}`;
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(parseError(await response.text()));
+  return response.json();
 }
 
-export async function getEventTypes() {
-  const r = await fetch(`${API_BASE}/event-types/`, {
-    headers: { Authorization: `Bearer ${getToken()}` },
-  });
-  if (!r.ok) throw new Error(await r.text());
-  return r.json();
+export async function getTemplate(id: string): Promise<TemplateDetail> {
+  const response = await fetch(`${API_BASE}/templates/${id}`);
+  if (!response.ok) throw new Error(parseError(await response.text()));
+  return response.json();
 }
 
-/** Upload template as JPEG or PNG (300 DPI recommended for print). Returns composite_url + frames (grey slots detected). */
-export async function uploadTemplateImage(file: File): Promise<any> {
+export async function uploadTemplatePsd(input: {
+  event_type: string;
+  orientation: string;
+  sheet_size: string;
+  style_type: string;
+  file: File;
+}): Promise<TemplateDetail> {
   const form = new FormData();
-  form.append("file", file);
-  const r = await fetch(`${API_BASE}/templates/import-image`, {
+  form.append("event_type", input.event_type);
+  form.append("orientation", input.orientation);
+  form.append("sheet_size", input.sheet_size);
+  form.append("style_type", input.style_type);
+  form.append("template_file", input.file);
+
+  const response = await fetch(`${API_BASE}/templates/upload`, {
     method: "POST",
-    headers: { Authorization: `Bearer ${getToken()}` },
     body: form,
   });
-  if (!r.ok) throw new Error(await r.text());
-  return r.json();
+  if (!response.ok) throw new Error(parseError(await response.text()));
+  return response.json();
+}
+
+export async function updateTemplateSlotInstruction(
+  templateId: string,
+  slotName: string,
+  instructionText: string,
+): Promise<Slot> {
+  const response = await fetch(
+    `${API_BASE}/templates/${templateId}/slots/${encodeURIComponent(slotName)}/instruction`,
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ instruction_text: instructionText }),
+    },
+  );
+  if (!response.ok) throw new Error(parseError(await response.text()));
+  return response.json();
+}
+
+export async function deleteTemplate(templateId: string): Promise<{ message: string; template_id: string }> {
+  const response = await fetch(`${API_BASE}/templates/${templateId}`, {
+    method: "DELETE",
+  });
+  if (!response.ok) throw new Error(parseError(await response.text()));
+  return response.json();
 }
