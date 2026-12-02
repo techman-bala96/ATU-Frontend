@@ -7,7 +7,7 @@ type Props = {
   label?: string;
 };
 
-export default function PageBackButton({ fallbackHref = "/templates", label = "Back" }: Props) {
+export default function PageBackButton({ fallbackHref = "/", label = "Back" }: Props) {
   const router = useRouter();
   return (
     <button
@@ -19,7 +19,7 @@ export default function PageBackButton({ fallbackHref = "/templates", label = "B
           router.push(fallbackHref);
         }
       }}
-      className="rounded-lg border border-zinc-700 px-3 py-2 text-sm text-zinc-200 transition hover:border-zinc-500 hover:bg-zinc-800"
+      className="rounded-md border border-[var(--line)] px-3 py-2 text-sm text-[#d9d0c2] transition hover:border-[var(--gold)] hover:text-[#f7efe2]"
     >
       {label}
     </button>

@@ -3,11 +3,17 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-import PageBackButton from "@/components/PageBackButton";
+import StudioShell from "@/components/studio/StudioShell";
 import { uploadTemplatePsd } from "@/lib/api";
-import { EVENT_OPTIONS, ORIENTATION_OPTIONS, SHEET_BY_ORIENTATION, STYLE_OPTIONS } from "@/lib/templateMeta";
+import {
+  EVENT_OPTIONS,
+  ORIENTATION_OPTIONS,
+  PRODUCT_BRAND,
+  SHEET_BY_ORIENTATION,
+  STYLE_OPTIONS,
+} from "@/lib/templateMeta";
 
-export default function NewTemplatePage() {
+export default function UploadGambitPage() {
   const router = useRouter();
   const [eventType, setEventType] = useState("");
   const [orientation, setOrientation] = useState("");
@@ -20,7 +26,7 @@ export default function NewTemplatePage() {
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!eventType || !orientation || !sheetSize || !styleType || !templateFile) {
-      setError("Fill all fields and select PSD file.");
+      setError("Choose event, orientation, size, look, and a PSD file.");
       return;
     }
     setLoading(true);
@@ -42,31 +48,31 @@ export default function NewTemplatePage() {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-950 px-6 py-8 text-zinc-100">
-      <div className="mx-auto max-w-3xl space-y-6">
-        <header className="flex items-center gap-3">
-          <PageBackButton fallbackHref="/templates" />
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Add Template</h1>
-            <p className="text-sm text-zinc-400">
-              Upload a PSD with photo layers named `slot-*` (or Frame/Photo N). Encode scene, roles, and
-              face counts in the layer name so AGI can match — e.g.{" "}
-              <code className="text-zinc-300">
-                slot-reception-front-entrance__roles=groom+bride__faces=2__scene=entrance
-              </code>
-              .
-            </p>
+    <StudioShell>
+      <section className="rise-in mx-auto max-w-2xl">
+        <h1 className="font-display text-4xl text-[var(--gold-bright)]">Upload Gambit</h1>
+        <p className="mt-2 text-sm text-[var(--muted)]">
+          Drop a designer PSD into {PRODUCT_BRAND}. Rectangle frames become photo slots. Name photo
+          layers <code className="text-[var(--gold-bright)]">slot-*</code> (or Frame/Photo N) and
+          encode scene, roles, and face counts — e.g.{" "}
+          <code className="text-[var(--gold-bright)]">
+            slot-reception-front-entrance__roles=groom+bride__faces=2__scene=entrance
+          </code>
+          .
+        </p>
+
+        {error ? (
+          <div className="mt-4 rounded-md border border-[var(--danger)]/40 bg-[var(--danger)]/10 px-4 py-3 text-sm text-[#ffd4d4]">
+            {error}
           </div>
-        </header>
+        ) : null}
 
-        {error && <div className="rounded-lg border border-red-500/40 bg-red-500/10 px-4 py-3 text-sm text-red-200">{error}</div>}
-
-        <form onSubmit={onSubmit} className="space-y-4 rounded-2xl border border-zinc-800 bg-zinc-900/50 p-5">
+        <form onSubmit={onSubmit} className="studio-card mt-6 space-y-4 p-5">
           <div className="grid gap-3 md:grid-cols-2">
             <select
               value={eventType}
               onChange={(e) => setEventType(e.target.value)}
-              className="rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm"
+              className="rounded-md border border-[var(--line)] bg-black/40 px-3 py-2 text-sm"
             >
               <option value="">Event</option>
               {EVENT_OPTIONS.map((value) => (
@@ -81,7 +87,7 @@ export default function NewTemplatePage() {
                 setOrientation(e.target.value);
                 setSheetSize("");
               }}
-              className="rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm"
+              className="rounded-md border border-[var(--line)] bg-black/40 px-3 py-2 text-sm"
             >
               <option value="">Orientation</option>
               {ORIENTATION_OPTIONS.map((value) => (
@@ -93,7 +99,7 @@ export default function NewTemplatePage() {
             <select
               value={sheetSize}
               onChange={(e) => setSheetSize(e.target.value)}
-              className="rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm"
+              className="rounded-md border border-[var(--line)] bg-black/40 px-3 py-2 text-sm"
               disabled={!orientation}
             >
               <option value="">Size</option>
@@ -106,9 +112,9 @@ export default function NewTemplatePage() {
             <select
               value={styleType}
               onChange={(e) => setStyleType(e.target.value)}
-              className="rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm"
+              className="rounded-md border border-[var(--line)] bg-black/40 px-3 py-2 text-sm"
             >
-              <option value="">Style</option>
+              <option value="">Look</option>
               {STYLE_OPTIONS.map((value) => (
                 <option key={value} value={value}>
                   {value}
@@ -116,23 +122,17 @@ export default function NewTemplatePage() {
               ))}
             </select>
           </div>
-
           <input
             type="file"
             accept=".psd"
             onChange={(e) => setTemplateFile(e.target.files?.[0] ?? null)}
-            className="w-full rounded-lg border border-dashed border-zinc-700 bg-zinc-900 px-3 py-2 text-sm"
+            className="w-full rounded-md border border-dashed border-[var(--line)] bg-black/30 px-3 py-3 text-sm"
           />
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-zinc-950 transition hover:bg-emerald-400 disabled:opacity-60"
-          >
-            {loading ? "Uploading..." : "Upload Template"}
+          <button type="submit" disabled={loading} className="btn-gold uppercase tracking-[0.1em] disabled:opacity-60">
+            {loading ? "Uploading…" : "Upload Gambit"}
           </button>
         </form>
-      </div>
-    </div>
+      </section>
+    </StudioShell>
   );
 }
