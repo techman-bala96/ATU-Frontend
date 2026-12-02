@@ -1,6 +1,17 @@
 import type { Metadata } from "next";
-import { Syne, DM_Sans } from "next/font/google";
+import { Cormorant_Garamond, Manrope, Syne, DM_Sans } from "next/font/google";
 import "./globals.css";
+
+const display = Cormorant_Garamond({
+  variable: "--font-display",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+});
+
+const body = Manrope({
+  variable: "--font-body",
+  subsets: ["latin"],
+});
 
 const syne = Syne({
   variable: "--font-syne",
@@ -14,8 +25,9 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Album Generation Intelligence · Admin",
-  description: "Template studio for Album Generation Intelligence",
+  title: "Album Generation Intelligence",
+  description:
+    "Album Generation Intelligence — Indian event albums, Traditional and Candid Gambits, print-ready 15×28 · 300 dpi · 16-bit.",
 };
 
 export default function RootLayout({
@@ -25,7 +37,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${syne.variable} ${dmSans.variable} antialiased`}>
+      <body
+        className={`${display.variable} ${body.variable} ${syne.variable} ${dmSans.variable} antialiased`}
+      >
         {children}
       </body>
     </html>

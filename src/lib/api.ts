@@ -35,7 +35,7 @@ export type TemplateRecord = {
   orientation: string;
   sheet_size: string;
   style_type: string;
-  /** Catalog style family — traditional | candid (preferred over style_type when present). */
+  /** Catalog style family — traditional | candid | traditional_candid (preferred over style_type when present). */
   style_family?: string | null;
   /** Print resolution from PSD metadata. */
   resolution_dpi?: number | null;
@@ -57,7 +57,7 @@ export type TemplateDetail = TemplateRecord & {
 
 export type TemplateListParams = {
   event_type?: string;
-  /** Preferred catalog filter: traditional | candid. */
+  /** Preferred catalog filter: traditional | candid | traditional_candid. */
   style_family?: string;
   sheet_size?: string;
   resolution_dpi?: number | string;
@@ -150,14 +150,18 @@ export async function deleteTemplate(templateId: string): Promise<{ message: str
   return response.json();
 }
 
-/** Resolve style_family slug (traditional | candid) from catalog or legacy style_type. */
+/** Resolve style_family slug: traditional | candid | traditional_candid. */
 export function resolveStyleFamily(tpl: TemplateRecord): string {
   if (tpl.style_family) {
-    const slug = tpl.style_family.toLowerCase();
+    const slug = tpl.style_family.toLowerCase().replace(/[\s+]+/g, "_");
     if (slug === "candy") return "candid";
+    if (slug.includes("traditional") && slug.includes("candid")) return "traditional_candid";
     return slug;
   }
   const raw = (tpl.style_type || "").toLowerCase();
+  if (raw.includes("traditional") && (raw.includes("candid") || raw.includes("candy"))) {
+    return "traditional_candid";
+  }
   if (raw.includes("candy") || raw.includes("candid")) return "candid";
   if (raw.includes("traditional")) return "traditional";
   return (tpl.style_type || "").toLowerCase() || "—";
