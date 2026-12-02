@@ -5,7 +5,41 @@ import { useParams } from "next/navigation";
 
 import FabricBlueprintPreview from "@/components/FabricBlueprintPreview";
 import PageBackButton from "@/components/PageBackButton";
-import { getTemplate, updateTemplateSlotInstruction, type TemplateDetail } from "@/lib/api";
+import { getTemplate, updateTemplateSlotInstruction, type SlotBrief, type TemplateDetail } from "@/lib/api";
+
+function BriefChips({ brief }: { brief: SlotBrief }) {
+  const chips: string[] = [];
+  if (brief.chapter) chips.push(`chapter:${brief.chapter}`);
+  if (brief.scene_type) chips.push(`scene:${brief.scene_type}`);
+  if (brief.pose_type) chips.push(`pose:${brief.pose_type}`);
+  if (brief.min_faces != null || brief.max_faces != null) {
+    if (brief.min_faces != null && brief.max_faces != null && brief.min_faces === brief.max_faces) {
+      chips.push(`faces:${brief.min_faces}`);
+    } else if (brief.min_faces != null && brief.max_faces != null) {
+      chips.push(`faces:${brief.min_faces}-${brief.max_faces}`);
+    } else if (brief.min_faces != null) {
+      chips.push(`faces:≥${brief.min_faces}`);
+    } else {
+      chips.push(`faces:≤${brief.max_faces}`);
+    }
+  }
+  for (const role of brief.must_include_roles || []) chips.push(`+${role}`);
+  for (const role of brief.must_exclude_roles || []) chips.push(`-${role}`);
+  for (const obj of brief.required_objects || []) chips.push(`obj:${obj}`);
+  if (!chips.length) return null;
+  return (
+    <div className="mt-2 flex flex-wrap gap-1">
+      {chips.map((chip) => (
+        <span
+          key={chip}
+          className="rounded border border-sky-700/50 bg-sky-950/60 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-sky-200"
+        >
+          {chip}
+        </span>
+      ))}
+    </div>
+  );
+}
 
 export default function TemplateDetailPage() {
   const params = useParams<{ id: string }>();
@@ -98,6 +132,12 @@ export default function TemplateDetailPage() {
                   <p className="text-zinc-500">
                     {slot.mask_type} / z:{slot.z_index} / {slot.blend_mode || "normal"}
                   </p>
+                  {slot.slot_brief && <BriefChips brief={slot.slot_brief} />}
+                  {slot.slot_brief?.raw_layer_name && (
+                    <p className="mt-1 truncate text-[10px] text-zinc-600" title={slot.slot_brief.raw_layer_name}>
+                      PSD: {slot.slot_brief.raw_layer_name}
+                    </p>
+                  )}
                   <div className="mt-2 space-y-1">
                     <p className="text-zinc-400">Slot instruction</p>
                     <textarea
