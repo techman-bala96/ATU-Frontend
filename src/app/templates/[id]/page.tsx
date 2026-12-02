@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 
+import { BrandLockup } from "@/components/brand/BrandMark";
 import FabricBlueprintPreview from "@/components/FabricBlueprintPreview";
+import TemplatePhotoshopEditor from "@/components/editor/TemplatePhotoshopEditor";
 import PageBackButton from "@/components/PageBackButton";
 import { getTemplate, updateTemplateSlotInstruction, type SlotBrief, type TemplateDetail } from "@/lib/api";
 
@@ -49,6 +51,7 @@ export default function TemplateDetailPage() {
   const [error, setError] = useState("");
   const [instructionDrafts, setInstructionDrafts] = useState<Record<string, string>>({});
   const [savingSlot, setSavingSlot] = useState<string | null>(null);
+  const [editorOpen, setEditorOpen] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -92,9 +95,12 @@ export default function TemplateDetailPage() {
   return (
     <div className="min-h-screen bg-zinc-950 px-6 py-8 text-zinc-100">
       <div className="mx-auto max-w-7xl space-y-6">
-        <header className="flex items-center gap-3">
-          <PageBackButton fallbackHref="/templates" />
-          <div>
+        <header className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <PageBackButton fallbackHref="/templates" />
+            <BrandLockup compact inverted markSize={36} />
+          </div>
+          <div className="min-w-0">
             <h1 className="text-2xl font-semibold tracking-tight">Template Blueprint View</h1>
             {template && (
               <p className="text-xs text-zinc-500">
@@ -102,6 +108,15 @@ export default function TemplateDetailPage() {
               </p>
             )}
           </div>
+          {template && (
+            <button
+              type="button"
+              onClick={() => setEditorOpen(true)}
+              className="rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-500"
+            >
+              Open Photoshop-class editor
+            </button>
+          )}
         </header>
 
         {loading ? (
@@ -170,6 +185,18 @@ export default function TemplateDetailPage() {
           </section>
         ) : null}
       </div>
+
+      {template && (
+        <TemplatePhotoshopEditor
+          open={editorOpen}
+          title={`Template editor · ${template.id}`}
+          imageUrl={template.preview_url}
+          slots={template.slots}
+          canvasWidth={template.canvas_width}
+          canvasHeight={template.canvas_height}
+          onClose={() => setEditorOpen(false)}
+        />
+      )}
     </div>
   );
 }
