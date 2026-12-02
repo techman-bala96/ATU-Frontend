@@ -15,13 +15,20 @@ import {
   RESOLUTION_DPI_OPTIONS,
   SHEET_SIZE_OPTIONS,
   STYLE_FAMILY_OPTIONS,
+  styleFamilyLabel,
 } from "@/lib/templateMeta";
 
-function Chip({ children, tone = "neutral" }: { children: React.ReactNode; tone?: "neutral" | "accent" | "candy" | "trad" }) {
+function Chip({
+  children,
+  tone = "neutral",
+}: {
+  children: React.ReactNode;
+  tone?: "neutral" | "accent" | "candid" | "trad";
+}) {
   const toneClass =
     tone === "accent"
       ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-200"
-      : tone === "candy"
+      : tone === "candid"
         ? "border-rose-400/40 bg-rose-500/10 text-rose-200"
         : tone === "trad"
           ? "border-amber-400/40 bg-amber-500/10 text-amber-100"
@@ -51,6 +58,7 @@ export default function TemplatesPage() {
   const [bitDepth, setBitDepth] = useState("");
 
   const isComplete = Boolean(eventType && styleFamily && sheetSize && resolutionDpi && bitDepth);
+  const styleLabel = styleFamily ? styleFamilyLabel(styleFamily) : "";
 
   useEffect(() => {
     if (!isComplete) {
@@ -81,7 +89,7 @@ export default function TemplatesPage() {
             if (norm !== sheetSize.toLowerCase()) return false;
           }
           if (item.style_family || item.style_type) {
-            if (resolveStyleFamily(item).toLowerCase() !== styleFamily.toLowerCase()) return false;
+            if (resolveStyleFamily(item) !== styleFamily.toLowerCase()) return false;
           }
           if (item.resolution_dpi != null && String(item.resolution_dpi) !== String(resolutionDpi)) {
             return false;
@@ -152,7 +160,7 @@ export default function TemplatesPage() {
           <div>
             <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Template Library</h1>
             <p className="mt-1 text-sm text-zinc-400">
-              Event → Traditional / Candy → sheet size → dpi → color bit → matching Gambit templates.
+              Event → Traditional / Candid → sheet size → dpi → color bit → matching Gambit templates.
             </p>
           </div>
           <Link
@@ -191,24 +199,24 @@ export default function TemplatesPage() {
             <div className="flex flex-col gap-2">
               <span className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">2. Style</span>
               <div className="flex gap-2">
-                {STYLE_FAMILY_OPTIONS.map((value) => {
-                  const active = styleFamily === value;
+                {STYLE_FAMILY_OPTIONS.map((option) => {
+                  const active = styleFamily === option.value;
                   const disabled = !eventType;
                   return (
                     <button
-                      key={value}
+                      key={option.value}
                       type="button"
                       disabled={disabled}
-                      onClick={() => resetFromStyle(value)}
+                      onClick={() => resetFromStyle(option.value)}
                       className={`min-h-[38px] flex-1 rounded-lg border px-3 py-2 text-sm font-semibold transition disabled:opacity-40 ${
                         active
-                          ? value === "Candy"
+                          ? option.value === "candid"
                             ? "border-rose-400 bg-rose-500/20 text-rose-100"
                             : "border-amber-400 bg-amber-500/20 text-amber-50"
                           : "border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-zinc-500"
                       }`}
                     >
-                      {value}
+                      {option.label}
                     </button>
                   );
                 })}
@@ -285,12 +293,13 @@ export default function TemplatesPage() {
           <div className="rounded-2xl border border-dashed border-zinc-700 bg-zinc-900/40 p-8 text-sm text-zinc-400">
             Complete Event → Style → Size → dpi → bit depth to load matching templates.
             <span className="mt-2 block text-zinc-500">
-              Known pack facets: 15×28 · 300 dpi · RGB 16-bit (Candy default until designers tag Traditional).
+              Known pack facets: 15×28 · 300 dpi · RGB 16-bit (Candid default until designers tag Traditional).
             </span>
           </div>
         ) : loading ? (
           <div className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-8 text-sm text-zinc-400" aria-live="polite">
-            Loading templates for {styleFamily} · {sheetSize.replace("x", "×")} · {resolutionDpi} dpi · {bitDepth}-bit…
+            Loading templates for {styleLabel} · {sheetSize.replace("x", "×")} · {resolutionDpi} dpi · {bitDepth}
+            -bit…
           </div>
         ) : error ? (
           <div className="rounded-2xl border border-dashed border-red-500/30 bg-red-500/5 p-8 text-sm text-zinc-400">
@@ -307,7 +316,7 @@ export default function TemplatesPage() {
           <div className="rounded-2xl border border-dashed border-zinc-700 bg-zinc-900/40 p-8 text-sm text-zinc-400">
             <p className="font-medium text-zinc-300">No matching templates</p>
             <p className="mt-2">
-              No Gambit sheets for {eventType} / {styleFamily} / {sheetSize.replace("x", "×")} / {resolutionDpi}{" "}
+              No Gambit sheets for {eventType} / {styleLabel} / {sheetSize.replace("x", "×")} / {resolutionDpi}{" "}
               dpi / {bitDepth}-bit. Upload a PSD or wait for catalog packs to land.
             </p>
           </div>
@@ -320,6 +329,7 @@ export default function TemplatesPage() {
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {templates.map((tpl) => {
                 const family = resolveStyleFamily(tpl);
+                const familyLabel = styleFamilyLabel(family);
                 const dpi = tpl.resolution_dpi ?? Number(resolutionDpi);
                 const bit = tpl.bit_depth ?? Number(bitDepth);
                 return (
@@ -346,7 +356,7 @@ export default function TemplatesPage() {
                     </div>
                     <p className="mb-2 truncate text-sm font-medium text-zinc-100">{tpl.event_type}</p>
                     <div className="flex flex-wrap gap-1.5">
-                      <Chip tone={family === "Candy" ? "candy" : "trad"}>{family}</Chip>
+                      <Chip tone={family === "candid" ? "candid" : "trad"}>{familyLabel}</Chip>
                       <Chip>{(tpl.sheet_size || sheetSize).replace(/x/gi, "×")}</Chip>
                       <Chip>{dpi} dpi</Chip>
                       <Chip tone="accent">{bit}-bit{tpl.color_mode ? ` ${tpl.color_mode}` : ""}</Chip>

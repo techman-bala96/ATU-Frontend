@@ -1,9 +1,13 @@
 /** Event types offered in the catalog browse funnel. */
 export const EVENT_OPTIONS = ["Anniversary", "Wedding", "Birthday", "Puberty"];
 
-/** Style family after event — Traditional vs Candy album looks. */
-export const STYLE_FAMILY_OPTIONS = ["Traditional", "Candy"] as const;
-export type StyleFamily = (typeof STYLE_FAMILY_OPTIONS)[number];
+/** Style family after event — Traditional vs Candid album looks. */
+export const STYLE_FAMILY_OPTIONS = [
+  { value: "traditional", label: "Traditional" },
+  { value: "candid", label: "Candid" },
+] as const;
+
+export type StyleFamilyValue = (typeof STYLE_FAMILY_OPTIONS)[number]["value"];
 
 /**
  * Sheet sizes for browse. Known Drive pack `15x28` is first;
@@ -25,5 +29,12 @@ export const SHEET_BY_ORIENTATION: Record<string, string[]> = {
   Portrait: ["8x10", "5x7", "11x14"],
 };
 
-/** Upload form style_type — prefer Traditional / Candy; keep legacy labels for older packs. */
-export const STYLE_OPTIONS = ["Traditional", "Candy", "Traditional Candid", "Modern", "Classic"];
+/** Upload form style_type — prefer Traditional / Candid; keep legacy labels for older packs. */
+export const STYLE_OPTIONS = ["Traditional", "Candid", "Traditional Candid", "Modern", "Classic"];
+
+export function styleFamilyLabel(value: string): string {
+  const hit = STYLE_FAMILY_OPTIONS.find((o) => o.value === value.toLowerCase());
+  if (hit) return hit.label;
+  if (value.toLowerCase() === "candy") return "Candid";
+  return value;
+}
