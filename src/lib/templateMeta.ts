@@ -54,6 +54,7 @@ export const STYLE_OPTIONS = ["Traditional", "Candid", "Traditional Candid", "Mo
 export const PRODUCT_BRAND = "Album Generation Intelligence";
 
 /** Locked print defaults from design proof. */
+export const DEFAULT_ORIENTATION = "Landscape";
 export const DEFAULT_SHEET_SIZE = "15x28";
 export const DEFAULT_DPI = "300";
 export const DEFAULT_BIT_DEPTH = "16";

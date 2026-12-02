@@ -12,8 +12,11 @@ import {
   BIT_DEPTH_OPTIONS,
   DEFAULT_BIT_DEPTH,
   DEFAULT_DPI,
+  DEFAULT_ORIENTATION,
   DEFAULT_SHEET_SIZE,
+  ORIENTATION_OPTIONS,
   RESOLUTION_DPI_OPTIONS,
+  SHEET_BY_ORIENTATION,
   SHEET_SIZE_OPTIONS,
   formatSheetSize,
   styleFamilyLabel,
@@ -23,6 +26,7 @@ function matches(
   item: TemplateRecord,
   eventType: string,
   style: string,
+  orientation: string,
   sheetSize: string,
   dpi: string,
   bit: string,
@@ -32,6 +36,7 @@ function matches(
     const family = resolveStyleFamily(item);
     if (family !== style) return false;
   }
+  if (orientation && item.orientation && item.orientation !== orientation) return false;
   if (sheetSize) {
     const norm = (item.sheet_size || "").replace(/×/gi, "x").toLowerCase();
     if (norm && norm !== sheetSize.toLowerCase()) return false;
@@ -46,12 +51,21 @@ function GambitsContent() {
   const eventType = params.get("event") || "Wedding Reception";
   const style = params.get("style") || "candid";
 
+  const [orientation, setOrientation] = useState(DEFAULT_ORIENTATION);
   const [sheetSize, setSheetSize] = useState(DEFAULT_SHEET_SIZE);
   const [dpi, setDpi] = useState(DEFAULT_DPI);
   const [bit, setBit] = useState(DEFAULT_BIT_DEPTH);
   const [rows, setRows] = useState<TemplateRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  const sizeOptions = SHEET_BY_ORIENTATION[orientation] || [...SHEET_SIZE_OPTIONS];
+
+  useEffect(() => {
+    if (!sizeOptions.includes(sheetSize)) {
+      setSheetSize(sizeOptions[0] || DEFAULT_SHEET_SIZE);
+    }
+  }, [orientation, sizeOptions, sheetSize]);
 
   useEffect(() => {
     let cancelled = false;
@@ -60,6 +74,7 @@ function GambitsContent() {
     listTemplates({
       event_type: eventType,
       style_family: style,
+      orientation,
       sheet_size: sheetSize,
       resolution_dpi: dpi,
       bit_depth: bit,
@@ -79,17 +94,21 @@ function GambitsContent() {
     return () => {
       cancelled = true;
     };
-  }, [eventType, style, sheetSize, dpi, bit]);
+  }, [eventType, style, orientation, sheetSize, dpi, bit]);
 
   const filtered = useMemo(
-    () => rows.filter((item) => matches(item, eventType, style, sheetSize, dpi, bit)),
-    [rows, eventType, style, sheetSize, dpi, bit],
+    () => rows.filter((item) => matches(item, eventType, style, orientation, sheetSize, dpi, bit)),
+    [rows, eventType, style, orientation, sheetSize, dpi, bit],
   );
 
   // If filters wipe everything, still show demos that match defaults soft-ish
-  const display = filtered.length > 0 ? filtered : DEMO_GAMBITS.filter((g) => matches(g, eventType, style, sheetSize, dpi, bit));
+  const display =
+    filtered.length > 0
+      ? filtered
+      : DEMO_GAMBITS.filter((g) => matches(g, eventType, style, orientation, sheetSize, dpi, bit));
 
   function clearFilters() {
+    setOrientation(DEFAULT_ORIENTATION);
     setSheetSize(DEFAULT_SHEET_SIZE);
     setDpi(DEFAULT_DPI);
     setBit(DEFAULT_BIT_DEPTH);
@@ -99,7 +118,30 @@ function GambitsContent() {
     <StudioShell>
       <section className="rise-in grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
         <aside className="studio-card h-fit p-4">
-          <p className="mb-4 text-[11px] uppercase tracking-[0.2em] text-[var(--gold)]">Library filters</p>
+          <p className="mb-4 text-[11px] uppercase tracking-[0.2em] text-[var(--gold)]">Filters</p>
+
+          <div className="mb-3 space-y-1.5">
+            <span className="text-[10px] uppercase tracking-[0.16em] text-[var(--muted)]">Orientation</span>
+            <div className="grid grid-cols-2 gap-2">
+              {ORIENTATION_OPTIONS.map((value) => {
+                const active = orientation === value;
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    onClick={() => setOrientation(value)}
+                    className={`rounded-md border px-2 py-2 text-xs font-medium tracking-wide transition ${
+                      active
+                        ? "border-[var(--gold)] bg-[var(--gold-soft)] text-[var(--gold-bright)]"
+                        : "border-[var(--line)] text-[#cbbda4] hover:border-[var(--gold)]"
+                    }`}
+                  >
+                    {value}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
 
           <label className="mb-3 block space-y-1.5">
             <span className="text-[10px] uppercase tracking-[0.16em] text-[var(--muted)]">Page size</span>
@@ -108,7 +150,7 @@ function GambitsContent() {
               onChange={(e) => setSheetSize(e.target.value)}
               className="w-full rounded-md border border-[var(--line)] bg-black/40 px-3 py-2 text-sm text-[var(--gold-bright)]"
             >
-              {SHEET_SIZE_OPTIONS.map((size) => (
+              {sizeOptions.map((size) => (
                 <option key={size} value={size}>
                   {formatSheetSize(size)}
                 </option>
@@ -159,7 +201,7 @@ function GambitsContent() {
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div>
               <h1 className="font-display text-3xl text-[var(--gold-bright)] sm:text-4xl">
-                {formatSheetSize(sheetSize)} · {dpi} dpi · {bit}-bit
+                {orientation} · {formatSheetSize(sheetSize)} · {dpi} dpi · {bit}-bit
               </h1>
               <p className="mt-1 text-sm text-[var(--muted)]">
                 {eventType} · {styleFamilyLabel(style)} · {display.length} results
@@ -212,8 +254,8 @@ function GambitsContent() {
                         {family} Gambit
                       </h2>
                       <p className="text-[11px] uppercase tracking-[0.14em] text-[var(--muted)]">
-                        {formatSheetSize(gambit.sheet_size || sheetSize)} · {gambit.resolution_dpi ?? dpi} dpi ·{" "}
-                        {gambit.bit_depth ?? bit}-bit
+                        {gambit.orientation || orientation} · {formatSheetSize(gambit.sheet_size || sheetSize)} ·{" "}
+                        {gambit.resolution_dpi ?? dpi} dpi · {gambit.bit_depth ?? bit}-bit
                       </p>
                     </div>
                   </Link>
