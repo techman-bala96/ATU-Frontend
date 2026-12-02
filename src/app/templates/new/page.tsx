@@ -48,7 +48,14 @@ export default function NewTemplatePage() {
           <PageBackButton fallbackHref="/templates" />
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">Add Template</h1>
-            <p className="text-sm text-zinc-400">Upload PSD with layer names starting with `slot-`.</p>
+            <p className="text-sm text-zinc-400">
+              Upload a PSD with photo layers named `slot-*` (or Frame/Photo N). Encode scene, roles, and
+              face counts in the layer name so AGI can match — e.g.{" "}
+              <code className="text-zinc-300">
+                slot-reception-front-entrance__roles=groom+bride__faces=2__scene=entrance
+              </code>
+              .
+            </p>
           </div>
         </header>
 

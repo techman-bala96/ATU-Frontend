@@ -1,10 +1,25 @@
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
 
+export type SlotBrief = {
+  scene_type?: string | null;
+  chapter?: string | null;
+  must_include_roles?: string[];
+  must_exclude_roles?: string[];
+  min_faces?: number | null;
+  max_faces?: number | null;
+  pose_type?: string | null;
+  required_objects?: string[];
+  free_text?: string | null;
+  raw_layer_name?: string | null;
+  source?: string | null;
+};
+
 export type Slot = {
   slot_name: string;
   bbox: { x: number; y: number; w: number; h: number };
   bbox_norm?: { x: number; y: number; w: number; h: number } | null;
   instruction_text?: string | null;
+  slot_brief?: SlotBrief | null;
   mask_type: string;
   vector_path?: unknown[] | null;
   mask_path?: string | null;
