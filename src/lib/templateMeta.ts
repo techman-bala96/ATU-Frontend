@@ -34,6 +34,7 @@ export const EVENT_SHELF = [
 export const STYLE_FAMILY_OPTIONS = [
   { value: "traditional", label: "Traditional" },
   { value: "candid", label: "Candid" },
+  { value: "traditional_candid", label: "Traditional + Candid" },
 ] as const;
 
 export type StyleFamilyValue = (typeof STYLE_FAMILY_OPTIONS)[number]["value"];
@@ -49,7 +50,7 @@ export const SHEET_BY_ORIENTATION: Record<string, string[]> = {
   Portrait: ["8x10", "5x7", "11x14"],
 };
 
-export const STYLE_OPTIONS = ["Traditional", "Candid", "Traditional Candid", "Modern", "Classic"];
+export const STYLE_OPTIONS = ["Traditional", "Candid", "Traditional + Candid", "Traditional Candid", "Modern", "Classic"];
 
 export const PRODUCT_BRAND = "Album Generation Intelligence";
 
@@ -60,10 +61,23 @@ export const DEFAULT_DPI = "300";
 export const DEFAULT_BIT_DEPTH = "16";
 
 export function styleFamilyLabel(value: string): string {
-  const hit = STYLE_FAMILY_OPTIONS.find((o) => o.value === value.toLowerCase());
+  const slug = value.toLowerCase().replace(/[\s+]+/g, "_").replace(/_+/g, "_");
+  const hit = STYLE_FAMILY_OPTIONS.find((o) => o.value === slug || o.value === value.toLowerCase());
   if (hit) return hit.label;
-  if (value.toLowerCase() === "candy") return "Candid";
+  if (slug === "candy") return "Candid";
+  if (slug.includes("traditional") && slug.includes("candid")) return "Traditional + Candid";
   return value;
+}
+
+/** Whether a resolved gambit family matches the selected look filter. */
+export function styleFamilyMatches(selected: string, itemFamily: string): boolean {
+  const sel = selected.toLowerCase();
+  const fam = itemFamily.toLowerCase();
+  if (!sel) return true;
+  if (sel === "traditional_candid" || sel === "traditional+candid") {
+    return fam === "traditional" || fam === "candid" || fam === "traditional_candid";
+  }
+  return fam === sel;
 }
 
 export function formatSheetSize(value: string): string {

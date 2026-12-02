@@ -18,8 +18,10 @@ import {
   RESOLUTION_DPI_OPTIONS,
   SHEET_BY_ORIENTATION,
   SHEET_SIZE_OPTIONS,
+  STYLE_FAMILY_OPTIONS,
   formatSheetSize,
   styleFamilyLabel,
+  styleFamilyMatches,
 } from "@/lib/templateMeta";
 
 function matches(
@@ -34,7 +36,7 @@ function matches(
   if (eventType && item.event_type && item.event_type !== eventType) return false;
   if (style) {
     const family = resolveStyleFamily(item);
-    if (family !== style) return false;
+    if (!styleFamilyMatches(style, family)) return false;
   }
   if (orientation && item.orientation && item.orientation !== orientation) return false;
   if (sheetSize) {
@@ -73,7 +75,8 @@ function GambitsContent() {
     setError("");
     listTemplates({
       event_type: eventType,
-      style_family: style,
+      // Combined look is client-matched; API gets no exclusive style_family.
+      style_family: style === "traditional_candid" ? undefined : style,
       orientation,
       sheet_size: sheetSize,
       resolution_dpi: dpi,
@@ -119,6 +122,29 @@ function GambitsContent() {
       <section className="rise-in grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
         <aside className="studio-card h-fit p-4">
           <p className="mb-4 text-[11px] uppercase tracking-[0.2em] text-[var(--gold)]">Filters</p>
+
+          <div className="mb-3 space-y-1.5">
+            <span className="text-[10px] uppercase tracking-[0.16em] text-[var(--muted)]">Look</span>
+            <div className="flex flex-col gap-2">
+              {STYLE_FAMILY_OPTIONS.map((option) => {
+                const active = style === option.value;
+                const href = `/gambits?event=${encodeURIComponent(eventType)}&style=${option.value}`;
+                return (
+                  <Link
+                    key={option.value}
+                    href={href}
+                    className={`rounded-md border px-2 py-2 text-center text-xs font-medium tracking-wide transition ${
+                      active
+                        ? "border-[var(--gold)] bg-[var(--gold-soft)] text-[var(--gold-bright)]"
+                        : "border-[var(--line)] text-[#cbbda4] hover:border-[var(--gold)]"
+                    }`}
+                  >
+                    {option.label}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
 
           <div className="mb-3 space-y-1.5">
             <span className="text-[10px] uppercase tracking-[0.16em] text-[var(--muted)]">Orientation</span>
@@ -236,7 +262,9 @@ function GambitsContent() {
                         background:
                           resolveStyleFamily(gambit) === "candid"
                             ? "radial-gradient(circle at 35% 25%, rgba(212,140,90,0.35), transparent 48%), linear-gradient(160deg,#2a1712,#0c0b0a)"
-                            : "radial-gradient(circle at 35% 25%, rgba(201,162,78,0.35), transparent 48%), linear-gradient(160deg,#24180f,#0c0b0a)",
+                            : resolveStyleFamily(gambit) === "traditional_candid"
+                              ? "radial-gradient(circle at 30% 25%, rgba(201,162,78,0.32), transparent 45%), radial-gradient(circle at 70% 40%, rgba(212,140,90,0.28), transparent 48%), linear-gradient(160deg,#24180f,#0c0b0a)"
+                              : "radial-gradient(circle at 35% 25%, rgba(201,162,78,0.35), transparent 48%), linear-gradient(160deg,#24180f,#0c0b0a)",
                       }}
                     >
                       {gambit.preview_url ? (

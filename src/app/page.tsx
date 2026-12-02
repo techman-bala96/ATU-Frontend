@@ -22,15 +22,18 @@ export default function HomePage() {
           </h1>
           <GoldDivider />
           <p className="max-w-xl text-base leading-relaxed text-[#d7cbb4] sm:text-lg">
-            AI-powered album generation that turns your candid memories into timeless, beautiful stories — Traditional or
-            Candid, print-ready Gambits for every Indian celebration.
+            AI-powered album generation that turns your candid memories into timeless, beautiful stories — Traditional,
+            Candid, or Traditional + Candid, print-ready Gambits for every Indian celebration.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/look?style=traditional" className="btn-gold uppercase tracking-[0.08em]">
-              Traditional Celebrations
+              Traditional
             </Link>
             <Link href="/look?style=candid" className="btn-ghost-gold uppercase tracking-[0.08em]">
-              Candid Moments
+              Candid
+            </Link>
+            <Link href="/look?style=traditional_candid" className="btn-ghost-gold uppercase tracking-[0.08em]">
+              Traditional + Candid
             </Link>
           </div>
           <div className="mt-8">
