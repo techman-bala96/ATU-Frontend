@@ -170,8 +170,8 @@ export default function TemplatesPage() {
         )}
 
         <section className="space-y-4 rounded-2xl border border-zinc-800 bg-zinc-900/50 p-4">
-          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-5">
-            <label className="block space-y-1.5">
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+            <label className="flex flex-col gap-2">
               <span className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">1. Event</span>
               <select
                 value={eventType}
@@ -188,7 +188,7 @@ export default function TemplatesPage() {
               </select>
             </label>
 
-            <div className="space-y-1.5 md:col-span-1 lg:col-span-1">
+            <div className="flex flex-col gap-2">
               <span className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">2. Style</span>
               <div className="flex gap-2">
                 {STYLE_FAMILY_OPTIONS.map((value) => {
@@ -200,7 +200,7 @@ export default function TemplatesPage() {
                       type="button"
                       disabled={disabled}
                       onClick={() => resetFromStyle(value)}
-                      className={`flex-1 rounded-lg border px-3 py-2 text-sm font-semibold transition disabled:opacity-40 ${
+                      className={`min-h-[38px] flex-1 rounded-lg border px-3 py-2 text-sm font-semibold transition disabled:opacity-40 ${
                         active
                           ? value === "Candy"
                             ? "border-rose-400 bg-rose-500/20 text-rose-100"
@@ -215,7 +215,7 @@ export default function TemplatesPage() {
               </div>
             </div>
 
-            <label className="block space-y-1.5">
+            <label className="flex flex-col gap-2">
               <span className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">3. Sheet size</span>
               <select
                 value={sheetSize}
@@ -233,7 +233,7 @@ export default function TemplatesPage() {
               </select>
             </label>
 
-            <label className="block space-y-1.5">
+            <label className="flex flex-col gap-2">
               <span className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">4. Resolution</span>
               <select
                 value={resolutionDpi}
@@ -251,7 +251,7 @@ export default function TemplatesPage() {
               </select>
             </label>
 
-            <label className="block space-y-1.5">
+            <label className="flex flex-col gap-2">
               <span className="text-[11px] font-medium uppercase tracking-wide text-zinc-500">5. Color bit</span>
               <select
                 value={bitDepth}
@@ -292,12 +292,23 @@ export default function TemplatesPage() {
           <div className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-8 text-sm text-zinc-400" aria-live="polite">
             Loading templates for {styleFamily} · {sheetSize.replace("x", "×")} · {resolutionDpi} dpi · {bitDepth}-bit…
           </div>
+        ) : error ? (
+          <div className="rounded-2xl border border-dashed border-red-500/30 bg-red-500/5 p-8 text-sm text-zinc-400">
+            <p className="font-medium text-red-200">Could not load templates</p>
+            <p className="mt-2">
+              The list API is unreachable or rejected the catalog filters (
+              <code className="rounded bg-zinc-800 px-1 text-zinc-300">
+                style_family / sheet_size / resolution_dpi / bit_depth
+              </code>
+              ). Retry when ATU-Backend is up, or upload a PSD after the filter API merges.
+            </p>
+          </div>
         ) : templates.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-zinc-700 bg-zinc-900/40 p-8 text-sm text-zinc-400">
             <p className="font-medium text-zinc-300">No matching templates</p>
             <p className="mt-2">
               No Gambit sheets for {eventType} / {styleFamily} / {sheetSize.replace("x", "×")} / {resolutionDpi}{" "}
-              dpi / {bitDepth}-bit. Upload a PSD or wait for the catalog filter API to return results.
+              dpi / {bitDepth}-bit. Upload a PSD or wait for catalog packs to land.
             </p>
           </div>
         ) : (
