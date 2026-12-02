@@ -298,7 +298,7 @@ export default function TemplatePhotoshopEditor({
     <div className="fixed inset-0 z-[70] flex flex-col bg-[#0b1220] text-zinc-100">
       <header className="flex items-center justify-between gap-3 border-b border-zinc-800 bg-[#0f172a] px-3 py-2">
         <div className="flex min-w-0 items-center gap-3">
-          <BrandLockup compact inverted markSize={32} />
+          <BrandLockup compact inverted markSize={40} />
           <div className="hidden h-6 w-px bg-zinc-700 sm:block" />
           <div className="min-w-0">
             <h2 className="truncate text-sm font-semibold">{title}</h2>
@@ -339,7 +339,7 @@ export default function TemplatePhotoshopEditor({
 
       <div className="flex min-h-0 flex-1">
         <nav className="flex w-12 flex-col items-center gap-1 border-r border-zinc-800 bg-[#0f172a] py-2 sm:w-14">
-          <BrandMark size={26} className="mb-2 ring-1 ring-amber-500/25" />
+          <BrandMark size={34} className="mb-2 ring-1 ring-amber-500/35" />
           {TOOLS.map((t) => (
             <button
               key={t.id}
