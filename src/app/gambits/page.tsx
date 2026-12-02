@@ -124,29 +124,6 @@ function GambitsContent() {
           <p className="mb-4 text-[11px] uppercase tracking-[0.2em] text-[var(--gold)]">Filters</p>
 
           <div className="mb-3 space-y-1.5">
-            <span className="text-[10px] uppercase tracking-[0.16em] text-[var(--muted)]">Look</span>
-            <div className="flex flex-col gap-2">
-              {STYLE_FAMILY_OPTIONS.map((option) => {
-                const active = style === option.value;
-                const href = `/gambits?event=${encodeURIComponent(eventType)}&style=${option.value}`;
-                return (
-                  <Link
-                    key={option.value}
-                    href={href}
-                    className={`rounded-md border px-2 py-2 text-center text-xs font-medium tracking-wide transition ${
-                      active
-                        ? "border-[var(--gold)] bg-[var(--gold-soft)] text-[var(--gold-bright)]"
-                        : "border-[var(--line)] text-[#cbbda4] hover:border-[var(--gold)]"
-                    }`}
-                  >
-                    {option.label}
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="mb-3 space-y-1.5">
             <span className="text-[10px] uppercase tracking-[0.16em] text-[var(--muted)]">Orientation</span>
             <div className="grid grid-cols-2 gap-2">
               {ORIENTATION_OPTIONS.map((value) => {
@@ -183,6 +160,29 @@ function GambitsContent() {
               ))}
             </select>
           </label>
+
+          <div className="mb-3 space-y-1.5">
+            <span className="text-[10px] uppercase tracking-[0.16em] text-[var(--muted)]">Look</span>
+            <div className="flex flex-col gap-2">
+              {STYLE_FAMILY_OPTIONS.map((option) => {
+                const active = style === option.value;
+                const href = `/gambits?event=${encodeURIComponent(eventType)}&style=${option.value}`;
+                return (
+                  <Link
+                    key={option.value}
+                    href={href}
+                    className={`rounded-md border px-2 py-2 text-center text-xs font-medium tracking-wide transition ${
+                      active
+                        ? "border-[var(--gold)] bg-[var(--gold-soft)] text-[var(--gold-bright)]"
+                        : "border-[var(--line)] text-[#cbbda4] hover:border-[var(--gold)]"
+                    }`}
+                  >
+                    {option.label}
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
 
           <label className="mb-3 block space-y-1.5">
             <span className="text-[10px] uppercase tracking-[0.16em] text-[var(--muted)]">Resolution</span>
