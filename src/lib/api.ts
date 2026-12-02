@@ -35,6 +35,14 @@ export type TemplateRecord = {
   orientation: string;
   sheet_size: string;
   style_type: string;
+  /** Catalog style family — traditional | candid (preferred over style_type when present). */
+  style_family?: string | null;
+  /** Print resolution from PSD metadata. */
+  resolution_dpi?: number | null;
+  /** Color bit depth from PSD metadata (e.g. 8 or 16). */
+  bit_depth?: number | null;
+  /** Color mode from PSD (e.g. RGB). */
+  color_mode?: string | null;
   folder_path: string;
   preview_url: string;
   blueprint_path: string;
@@ -47,6 +55,18 @@ export type TemplateDetail = TemplateRecord & {
   slots: Slot[];
 };
 
+export type TemplateListParams = {
+  event_type?: string;
+  /** Preferred catalog filter: traditional | candid. */
+  style_family?: string;
+  sheet_size?: string;
+  resolution_dpi?: number | string;
+  bit_depth?: number | string;
+  /** Legacy filters (upload / older APIs). */
+  orientation?: string;
+  style_type?: string;
+};
+
 function parseError(text: string): string {
   try {
     const parsed = JSON.parse(text) as { detail?: string };
@@ -56,19 +76,22 @@ function parseError(text: string): string {
   }
 }
 
-export async function listTemplates(params?: {
-  event_type?: string;
-  orientation?: string;
-  sheet_size?: string;
-  style_type?: string;
-}): Promise<TemplateRecord[]> {
+export async function listTemplates(params?: TemplateListParams): Promise<TemplateRecord[]> {
   const query = new URLSearchParams();
   if (params?.event_type) query.set("event_type", params.event_type);
-  if (params?.orientation) query.set("orientation", params.orientation);
+  if (params?.style_family) query.set("style_family", params.style_family);
   if (params?.sheet_size) query.set("sheet_size", params.sheet_size);
+  if (params?.resolution_dpi != null && params.resolution_dpi !== "") {
+    query.set("resolution_dpi", String(params.resolution_dpi));
+  }
+  if (params?.bit_depth != null && params.bit_depth !== "") {
+    query.set("bit_depth", String(params.bit_depth));
+  }
+  if (params?.orientation) query.set("orientation", params.orientation);
   if (params?.style_type) query.set("style_type", params.style_type);
 
-  const url = `${API_BASE}/templates/${query.toString() ? `?${query.toString()}` : ""}`;
+  const qs = query.toString();
+  const url = `${API_BASE}/templates/${qs ? `?${qs}` : ""}`;
   const response = await fetch(url);
   if (!response.ok) throw new Error(parseError(await response.text()));
   return response.json();
@@ -125,4 +148,17 @@ export async function deleteTemplate(templateId: string): Promise<{ message: str
   });
   if (!response.ok) throw new Error(parseError(await response.text()));
   return response.json();
+}
+
+/** Resolve style_family slug (traditional | candid) from catalog or legacy style_type. */
+export function resolveStyleFamily(tpl: TemplateRecord): string {
+  if (tpl.style_family) {
+    const slug = tpl.style_family.toLowerCase();
+    if (slug === "candy") return "candid";
+    return slug;
+  }
+  const raw = (tpl.style_type || "").toLowerCase();
+  if (raw.includes("candy") || raw.includes("candid")) return "candid";
+  if (raw.includes("traditional")) return "traditional";
+  return (tpl.style_type || "").toLowerCase() || "—";
 }
