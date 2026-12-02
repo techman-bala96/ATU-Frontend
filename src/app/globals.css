@@ -3,6 +3,9 @@
 :root {
   --background: #ffffff;
   --foreground: #171717;
+  --browse-ember: #c4a35a;
+  --browse-bg: #100e0c;
+  --browse-fg: #f4efe6;
 }
 
 @theme inline {
